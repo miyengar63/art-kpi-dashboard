@@ -10,6 +10,7 @@ const PI = '26.4';
 const RELEASES = ['26.4-R1', '26.4-R2'];
 
 // Story-level mock records let cycle time be calculated as the average of each story's Ready for Dev → Done duration.
+// Every PI has 4 sprints; keep all 4 entries per use case (use empty stories / zeros for sprints not yet started).
 const MOCK = {
   'Shift Planning': {
     'Sprint 1': { release: '26.4-R1', stories: [5, 7, 6, 4, 8, 6], committed: 24, completed: 20, int: 18, uat: 4 },
@@ -37,12 +38,13 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(new Date());
 
+  // All 4 sprints of the current PI for the selected use case.
   const rows = useMemo(() => {
     const sprints = Object.entries(MOCK[useCase]);
     return sprints.map(([name, row]) => ({
       sprint: name,
       release: row.release,
-      cycle: row.stories.reduce((sum, days) => sum + days, 0) / row.stories.length,
+      cycle: row.stories.length ? row.stories.reduce((sum, days) => sum + days, 0) / row.stories.length : 0,
       storyCount: row.stories.length,
       committed: row.committed,
       completed: row.completed,
@@ -61,24 +63,19 @@ function App() {
   const committed = filtered.reduce((sum, row) => sum + row.committed, 0);
   const completed = filtered.reduce((sum, row) => sum + row.completed, 0);
   const completion = committed ? (completed / committed) * 100 : 0;
-  const releaseNames = [...new Set(filtered.map(r => r.release))].join(', ');
-  // In All Sprints mode, the details table rolls records up by release so the
-  // quality ratio is visible per release. Selecting one sprint shows that sprint only.
-  const detailsRows = sprint === 'All Sprints'
-    ? Object.values(filtered.reduce((groups, row) => {
-        const g = groups[row.release] || (groups[row.release] = {
-          sprint: 'All Sprints', release: row.release, weightedCycle: 0, storyCount: 0,
-          committed: 0, completed: 0, int: 0, uat: 0
-        });
-        g.weightedCycle += row.cycle * row.storyCount;
-        g.storyCount += row.storyCount;
-        g.committed += row.committed;
-        g.completed += row.completed;
-        g.int += row.int;
-        g.uat += row.uat;
-        return groups;
-      }, {})).map(g => ({ ...g, cycle: g.storyCount ? g.weightedCycle / g.storyCount : 0 }))
-    : filtered;
+
+  // Details table always shows every sprint of the current PI (4 per PI).
+  // The Sprint filter only highlights the matching row; it never removes rows.
+  const detailsRows = rows;
+  const piTotal = {
+    int: rows.reduce((s, r) => s + r.int, 0),
+    uat: rows.reduce((s, r) => s + r.uat, 0),
+    committed: rows.reduce((s, r) => s + r.committed, 0),
+    completed: rows.reduce((s, r) => s + r.completed, 0),
+    storyCount: rows.reduce((s, r) => s + r.storyCount, 0),
+    storyDays: rows.reduce((s, r) => s + r.cycle * r.storyCount, 0)
+  };
+  const allReleaseNames = [...new Set(rows.map(r => r.release))].join(', ');
 
   function refresh() {
     setLoading(true);
@@ -129,9 +126,26 @@ function App() {
         </article>
       </section>
 
-      <section className="panel table-panel"><div className="panel-head"><div><h3>Sprint / Release Details</h3><p>Current use case: {useCase} · {sprint === 'All Sprints' ? 'All sprint rows; summary KPIs aggregate the full selection' : 'Selected sprint only'}</p></div><span className="small-select">{releaseNames || 'No release'}</span></div>
+      <section className="panel table-panel"><div className="panel-head"><div><h3>Sprint / Release Details</h3><p>Current use case: {useCase} · All {rows.length} sprints of PI {PI}{sprint !== 'All Sprints' ? ` · ${sprint} highlighted` : ''}</p></div><span className="small-select">{allReleaseNames || 'No release'}</span></div>
         <div className="table-scroll"><table><thead><tr><th>SPRINT</th><th>RELEASE</th><th>CYCLE TIME</th><th>INT DEFECTS</th><th>UAT DEFECTS</th><th>UAT / INT DEFECT RATIO</th><th>SPRINT PREDICTABILITY</th></tr></thead><tbody>
-          {detailsRows.map(row => <tr key={`${row.release}-${row.sprint}`}><td><b>{sprint === 'All Sprints' ? 'All Sprints' : row.sprint}</b></td><td>{row.release}</td><td>{row.cycle.toFixed(1)} days</td><td>{row.int}</td><td>{row.uat}</td><td><span className="ratio">{row.int ? (row.uat / row.int * 100).toFixed(1) : '0.0'}%</span></td><td>{row.completed} / {row.committed} ({row.committed ? (row.completed / row.committed * 100).toFixed(0) : 0}%)</td></tr>)}
+          {detailsRows.map(row => <tr key={row.sprint} className={sprint === row.sprint ? 'selected' : ''}>
+            <td><b>{row.sprint}</b></td>
+            <td>{row.release}</td>
+            <td>{row.cycle.toFixed(1)} days</td>
+            <td>{row.int}</td>
+            <td>{row.uat}</td>
+            <td><span className="ratio">{row.int ? (row.uat / row.int * 100).toFixed(1) : '0.0'}%</span></td>
+            <td>{row.completed} / {row.committed} ({row.committed ? (row.completed / row.committed * 100).toFixed(0) : 0}%)</td>
+          </tr>)}
+          <tr className="total-row">
+            <td><b>PI {PI} Total</b></td>
+            <td>{allReleaseNames}</td>
+            <td>{piTotal.storyCount ? (piTotal.storyDays / piTotal.storyCount).toFixed(1) : '0.0'} days</td>
+            <td>{piTotal.int}</td>
+            <td>{piTotal.uat}</td>
+            <td><span className="ratio">{piTotal.int ? (piTotal.uat / piTotal.int * 100).toFixed(1) : '0.0'}%</span></td>
+            <td>{piTotal.completed} / {piTotal.committed} ({piTotal.committed ? (piTotal.completed / piTotal.committed * 100).toFixed(0) : 0}%)</td>
+          </tr>
         </tbody></table></div>
         <div className="table-foot"><span><AlertCircle size={14}/> Dummy data · cycle time is story-weighted; ratios and predictability use summed counts</span><span>Updated {lastUpdated.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div>
       </section>
