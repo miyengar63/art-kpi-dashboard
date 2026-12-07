@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts';
-import { LayoutDashboard, RefreshCw, CalendarDays, Layers, Bug, Clock3, CheckCircle2, AlertCircle, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, RefreshCw, CalendarDays, Layers, Bug, Clock3, CheckCircle2, AlertCircle, ArrowUpRight, ChevronDown, CalendarClock, BarChart3, ShieldCheck } from 'lucide-react';
 import './styles.css';
 
 const USE_CASES = ['Shift Planning', 'FEPLAS KPI Dashboard', 'Validation Portal'];
+const USE_CASE_ICONS = { 'Shift Planning': CalendarClock, 'FEPLAS KPI Dashboard': BarChart3, 'Validation Portal': ShieldCheck };
 const SPRINTS = ['All Sprints', 'Sprint 1', 'Sprint 2', 'Sprint 3', 'Sprint 4'];
 const PI = '26.4';
 const RELEASES = ['26.4-R1', '26.4-R2'];
@@ -94,8 +95,10 @@ function App() {
       <div className="brand"><div className="brand-mark"><LayoutDashboard size={19}/></div><span>ART <b>Pulse</b></span></div>
       <div className="side-label">WORKSPACE</div>
       <div className="nav-item active"><LayoutDashboard size={17}/> KPI Overview</div>
-      <div className="nav-item"><Layers size={17}/> Use Case Delivery</div>
       <div className="nav-item"><Bug size={17}/> Quality</div>
+      <div className="side-label side-label-gap">USE CASES</div>
+      {USE_CASES.map(uc => { const Icon = USE_CASE_ICONS[uc]; return <button key={uc} type="button" title={uc} aria-current={useCase === uc ? 'page' : undefined}
+        className={`nav-item nav-btn${useCase === uc ? ' active' : ''}`} onClick={() => { setUseCase(uc); setSprint('All Sprints'); }}><Icon size={17}/> <span>{uc}</span></button>; })}
       <div className="side-bottom"><div className="avatar">D</div><div><b>Demo User</b><small>ART Leadership</small></div></div>
     </aside>
 
@@ -106,8 +109,10 @@ function App() {
       </header>
 
       <section className="filters">
-        <Filter label="Use Case" value={useCase} options={USE_CASES} onChange={v => { setUseCase(v); setSprint('All Sprints'); }}/>
-        <Filter label="Sprint" value={sprint} options={SPRINTS} onChange={setSprint}/>
+        <div className="filter-group"><span className="filter-label">Sprint</span>
+          <div className="segmented" role="tablist" aria-label="Sprint">{SPRINTS.map(sp => <button key={sp} type="button" role="tab" aria-selected={sprint === sp}
+            className={sprint === sp ? 'on' : ''} onClick={() => setSprint(sp)}>{sp === 'All Sprints' ? 'All' : sp.replace('Sprint ', 'S')}</button>)}</div>
+        </div>
         <div className="filter-date"><CalendarDays size={16}/><span>PI {PI} · {sprint === 'All Sprints' ? 'All sprints' : sprint}</span></div>
       </section>
 
@@ -152,10 +157,6 @@ function App() {
       <footer>ART Pulse · Interactive dummy prototype · Jira integration to be added</footer>
     </main>
   </div>;
-}
-
-function Filter({ label, value, options, onChange }) {
-  return <label className="filter"><span>{label}</span><div><select value={value} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown size={14}/></div></label>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
