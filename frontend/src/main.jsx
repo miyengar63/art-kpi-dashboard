@@ -108,7 +108,7 @@ function App() {
       <section className="filters">
         <div className="filter-group"><span className="filter-label">Sprint</span>
           <div className="segmented" role="tablist" aria-label="Sprint">{SPRINTS.map(sp => <button key={sp} type="button" role="tab" aria-selected={sprint === sp}
-            className={sprint === sp ? 'on' : ''} onClick={() => setSprint(sp)}>{sp === 'All Sprints' ? 'All' : sp.replace('Sprint ', 'S')}</button>)}</div>
+            className={sprint === sp ? 'on' : ''} onClick={() => setSprint(sp)}>{sp}</button>)}</div>
         </div>
         <div className="filter-date"><CalendarDays size={16}/><span>PI {PI} · {sprint === 'All Sprints' ? 'All sprints' : sprint}</span></div>
       </section>
