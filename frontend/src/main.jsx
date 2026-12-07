@@ -93,10 +93,7 @@ function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><LayoutDashboard size={19}/></div><span>ART <b>Pulse</b></span></div>
-      <div className="side-label">WORKSPACE</div>
-      <div className="nav-item active"><LayoutDashboard size={17}/> KPI Overview</div>
-      <div className="nav-item"><Bug size={17}/> Quality</div>
-      <div className="side-label side-label-gap">USE CASES</div>
+      <div className="side-label">USE CASES</div>
       {USE_CASES.map(uc => { const Icon = USE_CASE_ICONS[uc]; return <button key={uc} type="button" title={uc} aria-current={useCase === uc ? 'page' : undefined}
         className={`nav-item nav-btn${useCase === uc ? ' active' : ''}`} onClick={() => { setUseCase(uc); setSprint('All Sprints'); }}><Icon size={17}/> <span>{uc}</span></button>; })}
       <div className="side-bottom"><div className="avatar">D</div><div><b>Demo User</b><small>ART Leadership</small></div></div>
