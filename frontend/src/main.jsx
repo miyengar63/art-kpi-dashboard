@@ -24,8 +24,8 @@ const I18N = {
     commitVsDone: 'Committed vs Completed', commitSub: 'Sprint commitment and delivery', committed: 'Committed', completed: 'Completed',
     tableTitle: 'Sprint / Release Details', currentUseCase: 'Current use case',
     tableSub: (n) => `All ${n} sprints of PI ${PI}`, highlighted: (s) => ` · ${s} highlighted`,
-    thSprint: 'SPRINT', thRelease: 'RELEASE', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS',
-    thRatio: 'UAT / INT DEFECT RATIO', thPred: 'SPRINT PREDICTABILITY', piTotal: `PI ${PI} Total`, noRelease: 'No release',
+    thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS',
+    thRatio: 'UAT / INT DEFECT RATIO', thPred: 'SPRINT PREDICTABILITY', piTotal: `PI ${PI} Total`,
     foot: 'Dummy data · cycle time is story-weighted; ratios and predictability use summed counts', updated: 'Updated',
     footer: 'ART Pulse · Interactive dummy prototype · Jira integration to be added',
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
@@ -43,8 +43,8 @@ const I18N = {
     commitVsDone: 'Zugesagt vs. Abgeschlossen', commitSub: 'Sprint-Zusage und Lieferung', committed: 'Zugesagt', completed: 'Abgeschlossen',
     tableTitle: 'Sprint- / Release-Details', currentUseCase: 'Aktueller Anwendungsfall',
     tableSub: (n) => `Alle ${n} Sprints der PI ${PI}`, highlighted: (s) => ` · ${s} hervorgehoben`,
-    thSprint: 'SPRINT', thRelease: 'RELEASE', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER',
-    thRatio: 'UAT-/INT-FEHLERQUOTE', thPred: 'SPRINT-VORHERSAGBARKEIT', piTotal: `PI ${PI} Gesamt`, noRelease: 'Kein Release',
+    thSprint: 'SPRINT', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER',
+    thRatio: 'UAT-/INT-FEHLERQUOTE', thPred: 'SPRINT-VORHERSAGBARKEIT', piTotal: `PI ${PI} Gesamt`,
     foot: 'Dummy-Daten · Zykluszeit ist Story-gewichtet; Quoten und Vorhersagbarkeit nutzen summierte Zählwerte', updated: 'Aktualisiert',
     footer: 'ART Pulse · Interaktiver Dummy-Prototyp · Jira-Integration folgt',
     toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln', language: 'Sprache'
@@ -142,7 +142,6 @@ function App() {
     storyCount: rows.reduce((s, r) => s + r.storyCount, 0),
     storyDays: rows.reduce((s, r) => s + r.cycle * r.storyCount, 0)
   };
-  const allReleaseNames = [...new Set(rows.map(r => r.release))].join(', ');
 
   function refresh() {
     setLoading(true);
@@ -208,11 +207,10 @@ function App() {
         </article>
       </section>
 
-      <section className="panel table-panel"><div className="panel-head"><div><h3>{t.tableTitle}</h3><p>{t.currentUseCase}: {useCase} · {t.tableSub(rows.length)}{sprint !== 'All Sprints' ? t.highlighted(sprint) : ''}</p></div><span className="small-select">{allReleaseNames || t.noRelease}</span></div>
-        <div className="table-scroll"><table><thead><tr><th>{t.thSprint}</th><th>{t.thRelease}</th><th>{t.thCycle}</th><th>{t.thInt}</th><th>{t.thUat}</th><th>{t.thRatio}</th><th>{t.thPred}</th></tr></thead><tbody>
+      <section className="panel table-panel"><div className="panel-head"><div><h3>{t.tableTitle}</h3><p>{t.currentUseCase}: {useCase} · {t.tableSub(rows.length)}{sprint !== 'All Sprints' ? t.highlighted(sprint) : ''}</p></div></div>
+        <div className="table-scroll"><table><thead><tr><th>{t.thSprint}</th><th>{t.thCycle}</th><th>{t.thInt}</th><th>{t.thUat}</th><th>{t.thRatio}</th><th>{t.thPred}</th></tr></thead><tbody>
           {detailsRows.map(row => <tr key={row.sprint} className={sprint === row.sprint ? 'selected' : ''}>
             <td><b>{row.sprint}</b></td>
-            <td>{row.release}</td>
             <td>{num(row.cycle, 1)} {t.days}</td>
             <td>{row.int}</td>
             <td>{row.uat}</td>
@@ -221,7 +219,6 @@ function App() {
           </tr>)}
           <tr className="total-row">
             <td><b>{t.piTotal}</b></td>
-            <td>{allReleaseNames}</td>
             <td>{num(piTotal.storyCount ? piTotal.storyDays / piTotal.storyCount : 0, 1)} {t.days}</td>
             <td>{piTotal.int}</td>
             <td>{piTotal.uat}</td>
