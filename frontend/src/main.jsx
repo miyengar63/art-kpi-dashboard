@@ -17,10 +17,10 @@ const TARGETS = { cycle: 6.0, ratio: 20, pred: 85 };
 // ---- Translations -------------------------------------------------------
 const I18N = {
   en: {
-    locale: 'en-US', overview: 'ART overview', overviewLabel: 'OVERVIEW', useCases: 'USE CASES', allUseCases: 'All use cases',
+    locale: 'en-US', overview: 'ART NERD Overview', overviewLabel: 'OVERVIEW', useCases: 'USE CASES', //allUseCases: 'All Use Cases',
     eyebrow: 'PRODUCT DELIVERY', subtitle: 'Delivery and quality metrics by use case and sprint',
     dummy: 'Dummy data', updated: 'Updated', refresh: 'Refresh', sprintFilter: 'Sprint', allSprints: 'All Sprints',
-    ctxAll: `PI ${PI}, all 4 sprints`, ctxOne: (s) => `PI ${PI}, ${s}`,
+   // ctxAll: `PI ${PI}, | 4 Sprints`, ctxOne: (s) => `PI ${PI}, ${s}`,
     cycleTime: 'Cycle time', defectRatio: 'UAT / INT defect ratio', predictability: 'Sprint predictability',
     days: 'days', dayShort: 'd', pts: 'pts', pt: 'pt',
     onTarget: 'On target', offTarget: 'Off target', target: 'Target', firstSprint: 'First sprint of the PI',
@@ -30,7 +30,7 @@ const I18N = {
     commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
     tableTitle: 'Sprint details', tableSub: (uc, n, sel) => `${uc} · all ${n} sprints of PI ${PI}${sel ? ` · ${sel} highlighted` : ''}`,
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
-    piTotal: `PI ${PI} total`, foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',
+    piTotal: `PI ${PI}`, foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
@@ -236,7 +236,7 @@ function App() {
       <div className="sep"/>
       <div className="lbl">{t.useCases}</div>
       <div className="nav-group">{USE_CASES.map(u => navBtn(u, u, USE_CASE_ICONS[u], status(u)))}</div>
-      <div className="me"><div className="av">D</div><div><b>Demo User</b><small>ART Leadership</small></div></div>
+      //<div className="me"><div className="av">D</div><div><b>Demo User</b><small>ART Leadership</small></div></div>
     </aside>
 
     <main className="main">
