@@ -205,7 +205,7 @@ function App() {
     const value = k.agg(scope), ok = meets(k, value), series = rows.map(k.per), ref = idx < 0 ? SPRINTS.length - 1 : idx;
     const unitText = k.unit === '%' ? '%' : t.days;
     let delta;
-    if (idx < 0) delta = <span><span style={{ color: c.accent, fontWeight: 600 }}>{num(value, k.dec)}{k.unit === '%' ? pctSign : ` ${t.days}`}</span> {t.sprintAverage}</span>;
+    { /*   if (idx < 0) delta = <span><span style={{ color: c.accent, fontWeight: 600 }}>{num(value, k.dec)}{k.unit === '%' ? pctSign : ` ${t.days}`}</span> {t.sprintAverage}</span>; */ }
     else if (ref === 0) delta = <span>{t.firstSprint}</span>;
     else {
       const dv = series[ref] - series[ref - 1];
