@@ -23,6 +23,7 @@ const I18N = {
     cycleTime: 'Cycle time', defectRatio: 'UAT / INT defect ratio', predictability: 'Sprint predictability',
     days: 'days', dayShort: 'd',
     onTarget: 'On target', offTarget: 'Off target', target: 'Target', firstSprint: 'First sprint of the PI',
+    sprintAverage: '4-sprint average', summaryTitle: 'Delivery summary', allOnTarget: 'All KPIs are meeting their targets.', needsAttention: 'Requires attention',
     vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
     defects: 'Defects', defectsSub: 'Integration vs UAT, per sprint', int: 'INT', uat: 'UAT',
@@ -39,6 +40,7 @@ const I18N = {
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
     days: 'Tage', dayShort: 'T',
     onTarget: 'Im Ziel', offTarget: 'Außerhalb Ziel', target: 'Ziel', firstSprint: 'Erster Sprint der PI',
+    sprintAverage: '4-Sprint-Durchschnitt', summaryTitle: 'Lieferübersicht', allOnTarget: 'Alle KPIs erfüllen ihre Zielwerte.', needsAttention: 'Handlungsbedarf',
     vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
     defects: 'Fehler', defectsSub: 'Integration vs. UAT je Sprint', int: 'INT', uat: 'UAT',
@@ -141,6 +143,9 @@ function App() {
 
   const t = I18N[lang];
   const c = CHART[theme];
+  const barGreen = theme === 'dark' ? '#4fcf9f' : '#2fb47f';
+  const barAmber = theme === 'dark' ? '#f0b35a' : '#e8a33a';
+  const barBlue = c.accent;
 
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); save('art-theme', theme); }, [theme]);
   useEffect(() => { document.documentElement.setAttribute('lang', lang); save('art-lang', lang); }, [lang]);
@@ -189,11 +194,19 @@ function App() {
   const dim = (i) => (idx < 0 || idx === i ? 1 : 0.3);
   const cursorFill = theme === 'dark' ? 'rgba(134,163,255,.08)' : 'rgba(79,115,230,.06)';
 
+  const onTargetKPIs = KPI_DEFS.filter(k => meets(k, k.agg(scope)));
+  const offTargetKPIs = KPI_DEFS.filter(k => !meets(k, k.agg(scope)));
+  const summaryText = offTargetKPIs.length === 0 ? t.allOnTarget : [
+    onTargetKPIs.length ? `${t.onTarget}: ${onTargetKPIs.map(k => kpiLabel[k.key]).join(', ')}.` : '',
+    `${t.needsAttention}: ${offTargetKPIs.map(k => kpiLabel[k.key]).join(', ')}.`
+  ].filter(Boolean).join(' ');
+
   const kpiCards = KPI_DEFS.map(k => {
     const value = k.agg(scope), ok = meets(k, value), series = rows.map(k.per), ref = idx < 0 ? SPRINTS.length - 1 : idx;
     const unitText = k.unit === '%' ? '%' : t.days;
     let delta;
-    if (ref === 0) delta = <span>{t.firstSprint}</span>;
+    if (idx < 0) delta = <span><span style={{ color: c.accent, fontWeight: 600 }}>{num(value, k.dec)}{k.unit === '%' ? pctSign : ` ${t.days}`}</span> {t.sprintAverage}</span>;
+    else if (ref === 0) delta = <span>{t.firstSprint}</span>;
     else {
       const dv = series[ref] - series[ref - 1];
       const good = k.better === 'lower' ? dv <= 0 : dv >= 0;
@@ -261,6 +274,14 @@ function App() {
         <div className="grow"/>
       </section>
 
+      <section className="card panel" style={{ marginBottom: 16, padding: '14px 20px' }}>
+        <div className="ph">
+          <div><h3>{t.summaryTitle} · PI {PI}{idx >= 0 ? ` · ${SPRINTS[idx]}` : ''}</h3>
+            <p style={{ marginTop: 6 }}>{summaryText}</p></div>
+          <span className={`badge ${offTargetKPIs.length === 0 ? 'ok' : 'no'}`}>{t.kpisOnTarget(onTargetKPIs.length)}</span>
+        </div>
+      </section>
+
       <section className="kpis">{kpiCards}</section>
 
       <section className="charts">
@@ -282,26 +303,26 @@ function App() {
         </article>
 
         <article className="card panel"><div className="ph"><div><h3>{t.defects}</h3><p>{t.defectsSub}</p></div></div>
-          <div className="lg"><span><i style={{ background: c.soft }}/>{t.int}</span><span><i style={{ background: c.accent }}/>{t.uat}</span></div>
+          <div className="lg"><span>{t.int} / {t.uat}</span><span><i style={{ background: barGreen }}/>{t.int} &gt; {t.uat}</span><span><i style={{ background: barAmber }}/>{t.uat} &gt; {t.int}</span></div>
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false}/>
             <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} cursor={{ fill: cursorFill }}/>
-            <Bar dataKey="int" name={t.int} fill={c.soft} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fillOpacity={dim(i)}/>)}</Bar>
-            <Bar dataKey="uat" name={t.uat} fill={c.accent} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="int" name={t.int} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.int > r.uat ? barGreen : barBlue} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="uat" name={t.uat} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.uat > r.int ? barAmber : barBlue} fillOpacity={dim(i)}/>)}</Bar>
           </BarChart></ResponsiveContainer></div>
         </article>
 
         <article className="card panel"><div className="ph"><div><h3>{t.commitVsDone}</h3><p>{t.commitSub}</p></div></div>
-          <div className="lg"><span><i style={{ background: c.soft }}/>{t.committed}</span><span><i style={{ background: c.accent }}/>{t.completed}</span></div>
+          <div className="lg"><span><i style={{ background: barBlue }}/>{t.committed}</span><span><i style={{ background: barGreen }}/>{t.completed} ≥ 100%</span><span><i style={{ background: barAmber }}/>{t.completed} &lt; 100%</span></div>
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false}/>
             <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} cursor={{ fill: cursorFill }}/>
-            <Bar dataKey="committed" name={t.committed} fill={c.soft} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fillOpacity={dim(i)}/>)}</Bar>
-            <Bar dataKey="completed" name={t.completed} fill={c.accent} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="committed" name={t.committed} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={barBlue} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="completed" name={t.completed} fill={barGreen} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.completed >= r.committed ? barGreen : barAmber} fillOpacity={dim(i)}/>)}</Bar>
           </BarChart></ResponsiveContainer></div>
         </article>
       </section>
