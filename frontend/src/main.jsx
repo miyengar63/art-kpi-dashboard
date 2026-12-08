@@ -243,8 +243,7 @@ function App() {
       <header className="top">
         <div><div className="eyebrow">{t.eyebrow}</div><h1>ART KPI Dashboard</h1><p className="sub">{t.subtitle}</p></div>
         <div className="toolbar" role="toolbar" aria-label="Dashboard controls">
-          <span className="tb-status" title={`${t.updated} ${updatedAt}`}>{t.dummy}</span>
-          <span className="tb-sep"/>
+        
           <div className="seg sm" role="group" aria-label={t.language}>
             {['en', 'de'].map(l => <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </div>
