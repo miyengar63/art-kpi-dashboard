@@ -29,7 +29,7 @@ const I18N = {
     commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
     tableTitle: 'Sprint details',
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
-    piTotal: `PI ${PI}`, {/*foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',*/}
+    piTotal: `PI ${PI}`,
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
@@ -45,7 +45,7 @@ const I18N = {
     commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories je Sprint', committed: 'Zugesagt', completed: 'Abgeschlossen',
     tableTitle: 'Sprint-Details',
     thSprint: 'SPRINT', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER', thRatio: 'UAT-/INT-QUOTE', thPred: 'VORHERSAGBARKEIT',
-    piTotal: `PI ${PI} gesamt`, foot: 'Zykluszeit ist Story-gewichtet; Quoten und Vorhersagbarkeit nutzen summierte Zählwerte.',
+    piTotal: `PI ${PI} gesamt`,
     toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln', language: 'Sprache'
   }
 };
@@ -272,7 +272,7 @@ function App() {
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint} padding={{ left: 22, right: 22 }}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} tickFormatter={v => num(v, 1)}
               domain={[dataMin => Math.floor((Math.min(dataMin, TARGETS.cycle) - 0.3) * 2) / 2, dataMax => Math.ceil((Math.max(dataMax, TARGETS.cycle) + 0.3) * 2) / 2]}/>
-            {/* <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} formatter={(v) => [`${num(Number(v), 1)} ${t.days}`, t.cycleTime]}/> */}
+            <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} formatter={(v) => [`${num(Number(v), 1)} ${t.days}`, t.cycleTime]}/>
             <ReferenceLine y={TARGETS.cycle} stroke={c.tick} strokeDasharray="4 4"/>
             <Area type="monotone" dataKey="cycle" name={t.cycleTime} stroke={c.accent} strokeWidth={2.5} fill="url(#cycleFill)" activeDot={false}
               dot={({ cx, cy, index, payload }) => <g key={index}>
@@ -316,7 +316,6 @@ function App() {
             {tableRow(t.piTotal, piTotal, 'tot', 'total')}
           </tbody>
         </table></div>
-        <div className="note">{t.foot}</div>
       </section>
     </main>
   </div>;
