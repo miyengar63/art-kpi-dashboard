@@ -17,10 +17,9 @@ const TARGETS = { cycle: 6.0, ratio: 20, pred: 85 };
 // ---- Translations -------------------------------------------------------
 const I18N = {
   en: {
-    locale: 'en-US', overview: 'ART NERD Overview', overviewLabel: 'OVERVIEW', useCases: 'USE CASES', //allUseCases: 'All Use Cases',
-    eyebrow: 'PRODUCT DELIVERY', subtitle: 'Delivery and quality metrics by use case and sprint',
+    locale: 'en-US', overview: 'ART NERD Overview', overviewLabel: 'OVERVIEW', useCases: 'USE CASES',
+    eyebrow: 'PRODUCT DELIVERY',
     dummy: 'Dummy data', updated: 'Updated', refresh: 'Refresh', sprintFilter: 'Sprint', allSprints: 'All Sprints',
-   // ctxAll: `PI ${PI}, | 4 Sprints`, ctxOne: (s) => `PI ${PI}, ${s}`,
     cycleTime: 'Cycle time', defectRatio: 'UAT / INT defect ratio', predictability: 'Sprint predictability',
     days: 'days', dayShort: 'd', pts: 'pts', pt: 'pt',
     onTarget: 'On target', offTarget: 'Off target', target: 'Target', firstSprint: 'First sprint of the PI',
@@ -28,16 +27,15 @@ const I18N = {
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
     defects: 'Defects', defectsSub: 'Integration vs UAT, per sprint', int: 'INT', uat: 'UAT',
     commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
-    tableTitle: 'Sprint details', tableSub: (uc, n, sel) => `${uc} · all ${n} sprints of PI ${PI}${sel ? ` · ${sel} highlighted` : ''}`,
+    tableTitle: 'Sprint details',
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
     piTotal: `PI ${PI}`, foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
-    locale: 'de-DE', overview: 'ART-Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE', allUseCases: 'Alle Anwendungsfälle',
-    eyebrow: 'PRODUKTLIEFERUNG', subtitle: 'Liefer- und Qualitätskennzahlen nach Anwendungsfall und Sprint',
+    locale: 'de-DE', overview: 'ART-Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE',
+    eyebrow: 'PRODUKTLIEFERUNG',
     dummy: 'Dummy-Daten', updated: 'Aktualisiert', refresh: 'Aktualisieren', sprintFilter: 'Sprint', allSprints: 'Alle Sprints',
-    ctxAll: `PI ${PI}, alle 4 Sprints`, ctxOne: (s) => `PI ${PI}, ${s}`,
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
     days: 'Tage', dayShort: 'T', pts: 'Pkt.', pt: 'Pkt.',
     onTarget: 'Im Ziel', offTarget: 'Außerhalb Ziel', target: 'Ziel', firstSprint: 'Erster Sprint der PI',
@@ -45,7 +43,7 @@ const I18N = {
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
     defects: 'Fehler', defectsSub: 'Integration vs. UAT je Sprint', int: 'INT', uat: 'UAT',
     commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories je Sprint', committed: 'Zugesagt', completed: 'Abgeschlossen',
-    tableTitle: 'Sprint-Details', tableSub: (uc, n, sel) => `${uc} · alle ${n} Sprints der PI ${PI}${sel ? ` · ${sel} hervorgehoben` : ''}`,
+    tableTitle: 'Sprint-Details',
     thSprint: 'SPRINT', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER', thRatio: 'UAT-/INT-QUOTE', thPred: 'VORHERSAGBARKEIT',
     piTotal: `PI ${PI} gesamt`, foot: 'Zykluszeit ist Story-gewichtet; Quoten und Vorhersagbarkeit nutzen summierte Zählwerte.',
     toDark: 'Zum dunklen Design wechseln', toLight: 'Zum hellen Design wechseln', language: 'Sprache'
@@ -158,7 +156,6 @@ function App() {
   const rows = useMemo(() => rowsFor(uc), [uc]);
   const idx = sprint === ALL ? -1 : SPRINTS.indexOf(sprint);
   const scope = idx < 0 ? rows : [rows[idx]];
-  const ucLabel = uc === OVERVIEW ? t.allUseCases : uc;
 
   // Details table always shows every sprint of the current PI; the Sprint filter only highlights its row.
   const piTotal = {
@@ -236,14 +233,12 @@ function App() {
       <div className="sep"/>
       <div className="lbl">{t.useCases}</div>
       <div className="nav-group">{USE_CASES.map(u => navBtn(u, u, USE_CASE_ICONS[u], status(u)))}</div>
-      //<div className="me"><div className="av">D</div><div><b>Demo User</b><small>ART Leadership</small></div></div>
     </aside>
 
     <main className="main">
       <header className="top">
-        <div><div className="eyebrow">{t.eyebrow}</div><h1>ART KPI Dashboard</h1><p className="sub">{t.subtitle}</p></div>
+        <div><div className="eyebrow">{t.eyebrow}</div><h1>ART KPI Dashboard</h1></div>
         <div className="toolbar" role="toolbar" aria-label="Dashboard controls">
-        
           <div className="seg sm" role="group" aria-label={t.language}>
             {['en', 'de'].map(l => <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </div>
@@ -264,7 +259,6 @@ function App() {
         <div className="seg" role="radiogroup" aria-label={t.sprintFilter}>{[ALL, ...SPRINTS].map(sp => <button key={sp} type="button" role="radio" aria-checked={sprint === sp}
           className={sprint === sp ? 'on' : ''} onClick={() => setSprint(sp)}>{sprintLabel(sp)}</button>)}</div>
         <div className="grow"/>
-        <div className="ctx"><b>{ucLabel}</b> · {idx < 0 ? t.ctxAll : t.ctxOne(sprint)}</div>
       </section>
 
       <section className="kpis">{kpiCards}</section>
@@ -314,7 +308,7 @@ function App() {
       </section>
 
       <section className="card tbl">
-        <div className="ph"><div><h3>{t.tableTitle}</h3><p>{t.tableSub(ucLabel, rows.length, idx < 0 ? '' : sprint)}</p></div></div>
+        <div className="ph"><div><h3>{t.tableTitle}</h3></div></div>
         <div className="tw"><table>
           <thead><tr><th>{t.thSprint}</th><th>{t.thCycle}</th><th>{t.thInt}</th><th>{t.thUat}</th><th>{t.thRatio}</th><th>{t.thPred}</th></tr></thead>
           <tbody>
