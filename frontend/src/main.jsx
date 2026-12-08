@@ -316,7 +316,7 @@ function App() {
             {tableRow(t.piTotal, piTotal, 'tot', 'total')}
           </tbody>
         </table></div>
-        <div className="note">{t.foot}</div>
+        {/* <div className="note">{t.foot}</div> */}
       </section>
     </main>
   </div>;
