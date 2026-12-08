@@ -31,23 +31,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---- Header ------------------------------------------------------------ */
 .main{margin-left:248px;flex:1;min-width:0;padding:28px 36px 24px;max-width:1500px}
-.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.top>div:first-child{min-width:0}
 .eyebrow{font-size:11px;letter-spacing:1px;font-weight:700;color:var(--faint);margin-bottom:6px}
 h1{margin:0;font-size:26px;letter-spacing:-.5px}
 .sub{margin:6px 0 0;color:var(--muted);font-size:13.5px}
-.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:7px 11px}
-.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#e3a64c}
-.chip.plain:before{display:none}
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:500;color:var(--text);min-height:36px}
-.btn:hover{background:var(--hover)}
-.btn.icon{padding:0;width:36px;justify-content:center}
 .seg{display:inline-flex;background:var(--seg);border-radius:9px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted)}
 .seg button:hover{color:var(--text)}
 .seg button.on{background:var(--panel);color:var(--accent-ink);font-weight:600;box-shadow:0 1px 3px rgba(30,45,90,.16)}
 .seg.sm button{padding:6px 10px;font-size:12px}
 :root[data-theme="dark"] .seg button.on{background:#2b3550;box-shadow:none}
+:root[data-theme="dark"] .toolbar .seg button.on{background:#27355f}
+
+/* One compact toolbar: its width does not depend on the language, so it never wraps under the title. */
+.toolbar{display:flex;align-items:center;gap:2px;flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:4px}
+.tb-status{display:inline-flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.tb-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#e3a64c}
+.tb-sep{width:1px;height:20px;background:var(--line);margin:0 5px;flex:none}
+.tb-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;min-width:32px;padding:0 9px;border:0;background:none;border-radius:8px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tb-btn:hover{background:var(--hover);color:var(--text)}
+.toolbar .seg{background:transparent;padding:0}
+.toolbar .seg button{padding:6px 10px;font-size:12px}
+.toolbar .seg button.on{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
 
 /* ---- Filter bar -------------------------------------------------------- */
 .bar{display:flex;align-items:center;gap:14px;margin:22px 0;flex-wrap:wrap}
@@ -100,6 +106,7 @@ tr.tot td{border-bottom:0;border-top:2px solid var(--line);font-weight:700;color
 .note{font-size:12px;color:var(--faint);padding:12px 2px 6px}
 
 /* ---- Narrower windows -------------------------------------------------- */
+@media(max-width:1000px){.top{flex-wrap:wrap}}
 @media(max-width:1180px){.charts{grid-template-columns:1fr 1fr}.charts .card:last-child{grid-column:1/-1}}
 @media(max-width:980px){.kpis,.charts{grid-template-columns:1fr}}
 @media(max-width:860px){

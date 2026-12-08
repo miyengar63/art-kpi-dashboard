@@ -152,6 +152,7 @@ function App() {
   const pctSign = lang === 'de' ? ' %' : '%';
   const pct = (n, d = 0) => `${num(n, d)}${pctSign}`;
   const sprintLabel = (s) => (s === ALL ? t.allSprints : s);
+  const updatedAt = lastUpdated.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
   const kpiLabel = { cycle: t.cycleTime, ratio: t.defectRatio, pred: t.predictability };
 
   const rows = useMemo(() => rowsFor(uc), [uc]);
@@ -241,17 +242,21 @@ function App() {
     <main className="main">
       <header className="top">
         <div><div className="eyebrow">{t.eyebrow}</div><h1>ART KPI Dashboard</h1><p className="sub">{t.subtitle}</p></div>
-        <div className="acts">
-          <span className="chip">{t.dummy}</span>
-          <span className="chip plain">{t.updated} {lastUpdated.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' })}</span>
+        <div className="toolbar" role="toolbar" aria-label="Dashboard controls">
+          <span className="tb-status" title={`${t.updated} ${updatedAt}`}>{t.dummy}</span>
+          <span className="tb-sep"/>
           <div className="seg sm" role="group" aria-label={t.language}>
             {['en', 'de'].map(l => <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </div>
-          <button type="button" className="btn icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          <span className="tb-sep"/>
+          <button type="button" className="tb-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             title={theme === 'dark' ? t.toLight : t.toDark} aria-label={theme === 'dark' ? t.toLight : t.toDark}>
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
           </button>
-          <button type="button" className="btn" onClick={refresh}><RefreshCw size={15} className={loading ? 'spin' : ''}/> {t.refresh}</button>
+          <span className="tb-sep"/>
+          <button type="button" className="tb-btn" onClick={refresh} title={`${t.refresh} · ${t.updated} ${updatedAt}`} aria-label={`${t.refresh} · ${t.updated} ${updatedAt}`}>
+            <RefreshCw size={15} className={loading ? 'spin' : ''}/><span className="tb-time">{updatedAt}</span>
+          </button>
         </div>
       </header>
 
