@@ -152,7 +152,7 @@ function App() {
   const pctSign = lang === 'de' ? ' %' : '%';
   const pct = (n, d = 0) => `${num(n, d)}${pctSign}`;
   const sprintLabel = (s) => (s === ALL ? t.allSprints : s);
-  const updatedAt = lastUpdated.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
+  const updatedAt = lastUpdated.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit', hour12: false });
   const kpiLabel = { cycle: t.cycleTime, ratio: t.defectRatio, pred: t.predictability };
 
   const rows = useMemo(() => rowsFor(uc), [uc]);
