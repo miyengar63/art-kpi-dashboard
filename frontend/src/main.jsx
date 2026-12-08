@@ -272,7 +272,7 @@ function App() {
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint} padding={{ left: 22, right: 22 }}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} tickFormatter={v => num(v, 1)}
               domain={[dataMin => Math.floor((Math.min(dataMin, TARGETS.cycle) - 0.3) * 2) / 2, dataMax => Math.ceil((Math.max(dataMax, TARGETS.cycle) + 0.3) * 2) / 2]}/>
-            <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} formatter={(v) => [`${num(Number(v), 1)} ${t.days}`, t.cycleTime]}/>
+            {/* <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} formatter={(v) => [`${num(Number(v), 1)} ${t.days}`, t.cycleTime]}/> */}
             <ReferenceLine y={TARGETS.cycle} stroke={c.tick} strokeDasharray="4 4"/>
             <Area type="monotone" dataKey="cycle" name={t.cycleTime} stroke={c.accent} strokeWidth={2.5} fill="url(#cycleFill)" activeDot={false}
               dot={({ cx, cy, index, payload }) => <g key={index}>
