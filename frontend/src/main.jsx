@@ -21,7 +21,7 @@ const I18N = {
     eyebrow: 'PRODUCT DELIVERY',
     dummy: 'Dummy data', updated: 'Updated', refresh: 'Refresh', sprintFilter: 'Sprint', allSprints: 'All Sprints',
     cycleTime: 'Cycle time', defectRatio: 'UAT / INT defect ratio', predictability: 'Sprint predictability',
-    days: 'days', dayShort: 'd', pts: 'pts', pt: 'pt',
+    days: 'days', dayShort: 'd',
     onTarget: 'On target', offTarget: 'Off target', target: 'Target', firstSprint: 'First sprint of the PI',
     vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
@@ -37,7 +37,7 @@ const I18N = {
     eyebrow: 'PRODUKTLIEFERUNG',
     dummy: 'Dummy-Daten', updated: 'Aktualisiert', refresh: 'Aktualisieren', sprintFilter: 'Sprint', allSprints: 'Alle Sprints',
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
-    days: 'Tage', dayShort: 'T', pts: 'Pkt.', pt: 'Pkt.',
+    days: 'Tage', dayShort: 'T',
     onTarget: 'Im Ziel', offTarget: 'Außerhalb Ziel', target: 'Ziel', firstSprint: 'Erster Sprint der PI',
     vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
@@ -199,7 +199,7 @@ function App() {
       const good = k.better === 'lower' ? dv <= 0 : dv >= 0;
       const arrow = dv === 0 ? '•' : dv < 0 ? '▼' : '▲';
       const amount = num(Math.abs(dv), k.dec);
-      const unit = k.unit === '%' ? (amount === '1' ? t.pt : t.pts) : t.dayShort;
+      const unit = k.unit === '%' ? '%' : t.dayShort;
       delta = <span><span className={`d ${good ? 'good' : 'bad'}`}>{arrow} {amount} {unit}</span> {idx < 0 ? `${SPRINTS[ref]} ` : ''}{t.vs} {SPRINTS[ref - 1]}</span>;
     }
     const targetText = `${k.better === 'lower' ? '≤' : '≥'} ${num(k.target, k.unit === '%' ? 0 : k.dec)}${k.unit === '%' ? pctSign : ` ${t.days}`}`;
