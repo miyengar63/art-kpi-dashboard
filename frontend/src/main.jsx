@@ -70,21 +70,21 @@ function save(key, value) {
 const MOCK = {
   'Shift Planning': {
     'Sprint 1': { stories: [5, 7, 6, 4, 8, 6], committed: 24, completed: 20, int: 18, uat: 4 },
-    'Sprint 2': { stories: [6, 5, 9, 7, 6, 5], committed: 22, completed: 19, int: 16, uat: 3 },
-    'Sprint 3': { stories: [4, 6, 5, 7, 8, 6], committed: 20, completed: 17, int: 14, uat: 4 },
-    'Sprint 4': { stories: [5, 4, 6, 7, 5, 8], committed: 25, completed: 22, int: 17, uat: 2 }
+    'Sprint 2': { stories: [6, 5, 9, 7, 6, 5], committed: 22, completed: 25, int: 8, uat: 13 },
+    'Sprint 3': { stories: [4, 6, 5, 7, 8, 6], committed: 20, completed: 20, int: 14, uat: 4 },
+    'Sprint 4': { stories: [5, 4, 6, 7, 5, 8], committed: 25, completed: 22, int: 6, uat: 10 }
   },
   'FEPLAS KPI Dashboard': {
     'Sprint 1': { stories: [4, 5, 7, 6, 5], committed: 18, completed: 16, int: 12, uat: 2 },
-    'Sprint 2': { stories: [5, 6, 4, 8, 5], committed: 20, completed: 18, int: 10, uat: 3 },
+    'Sprint 2': { stories: [5, 6, 4, 8, 5], committed: 20, completed: 23, int: 5, uat: 9 },
     'Sprint 3': { stories: [3, 5, 6, 5, 7], committed: 21, completed: 19, int: 13, uat: 2 },
-    'Sprint 4': { stories: [4, 5, 5, 6, 4], committed: 22, completed: 20, int: 11, uat: 1 }
+    'Sprint 4': { stories: [4, 5, 5, 6, 4], committed: 22, completed: 24, int: 4, uat: 8 }
   },
   'Validation Portal': {
     'Sprint 1': { stories: [7, 8, 6, 9, 7], committed: 16, completed: 13, int: 15, uat: 5 },
-    'Sprint 2': { stories: [6, 7, 8, 5, 6], committed: 18, completed: 15, int: 14, uat: 4 },
-    'Sprint 3': { stories: [5, 6, 7, 8, 6], committed: 19, completed: 17, int: 12, uat: 3 },
-    'Sprint 4': { stories: [6, 5, 7, 6, 8], committed: 20, completed: 18, int: 13, uat: 3 }
+    'Sprint 2': { stories: [6, 7, 8, 5, 6], committed: 18, completed: 21, int: 6, uat: 11 },
+    'Sprint 3': { stories: [5, 6, 7, 8, 6], committed: 19, completed: 19, int: 12, uat: 3 },
+    'Sprint 4': { stories: [6, 5, 7, 6, 8], committed: 20, completed: 18, int: 5, uat: 9 }
   }
 };
 
