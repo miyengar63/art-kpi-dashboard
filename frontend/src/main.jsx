@@ -29,7 +29,7 @@ const I18N = {
     commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
     tableTitle: 'Sprint details',
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
-    piTotal: `PI ${PI}`, foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',
+    piTotal: `PI ${PI}`, {/*foot: 'Cycle time is story-weighted; ratios and predictability use summed counts.',*/}
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
