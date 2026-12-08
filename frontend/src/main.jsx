@@ -33,7 +33,7 @@ const I18N = {
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
-    locale: 'de-DE', overview: 'ART-Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE',
+    locale: 'de-DE', overview: 'ART NERD Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE',
     eyebrow: 'PRODUKTLIEFERUNG',
     dummy: 'Dummy-Daten', updated: 'Aktualisiert', refresh: 'Aktualisieren', sprintFilter: 'Sprint', allSprints: 'Alle Sprints',
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
