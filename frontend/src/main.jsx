@@ -23,7 +23,7 @@ const I18N = {
     cycleTime: 'Cycle time', defectRatio: 'UAT / INT defect ratio', predictability: 'Sprint predictability',
     days: 'days', dayShort: 'd', pts: 'pts', pt: 'pt',
     onTarget: 'On target', offTarget: 'Off target', target: 'Target', firstSprint: 'First sprint of the PI',
-    latestSprint: 'latest sprint', vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
+    vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
     defects: 'Defects', defectsSub: 'Integration vs UAT, per sprint', int: 'INT', uat: 'UAT',
     commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
@@ -39,7 +39,7 @@ const I18N = {
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
     days: 'Tage', dayShort: 'T', pts: 'Pkt.', pt: 'Pkt.',
     onTarget: 'Im Ziel', offTarget: 'Außerhalb Ziel', target: 'Ziel', firstSprint: 'Erster Sprint der PI',
-    latestSprint: 'letzter Sprint', vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
+    vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
     defects: 'Fehler', defectsSub: 'Integration vs. UAT je Sprint', int: 'INT', uat: 'UAT',
     commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories je Sprint', committed: 'Zugesagt', completed: 'Abgeschlossen',
@@ -200,7 +200,7 @@ function App() {
       const arrow = dv === 0 ? '•' : dv < 0 ? '▼' : '▲';
       const amount = num(Math.abs(dv), k.dec);
       const unit = k.unit === '%' ? (amount === '1' ? t.pt : t.pts) : t.dayShort;
-      delta = <span><span className={`d ${good ? 'good' : 'bad'}`}>{arrow} {amount} {unit}</span> {idx < 0 ? `${t.latestSprint} ` : ''}{t.vs} {SPRINTS[ref - 1]}</span>;
+      delta = <span><span className={`d ${good ? 'good' : 'bad'}`}>{arrow} {amount} {unit}</span> {idx < 0 ? `${SPRINTS[ref]} ` : ''}{t.vs} {SPRINTS[ref - 1]}</span>;
     }
     const targetText = `${k.better === 'lower' ? '≤' : '≥'} ${num(k.target, k.unit === '%' ? 0 : k.dec)}${k.unit === '%' ? pctSign : ` ${t.days}`}`;
     return <article className="card kpi" key={k.key}>
