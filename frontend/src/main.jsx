@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, CartesianGrid, ReferenceLine } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, BarChart, Bar, Cell, LabelList, CartesianGrid, ReferenceLine } from 'recharts';
 import { LayoutDashboard, LayoutGrid, RefreshCw, CalendarClock, BarChart3, ShieldCheck, Sun, Moon } from 'lucide-react';
 import './styles.css';
 
@@ -26,8 +26,8 @@ const I18N = {
     sprintAverage: 'PI aggregate', summaryTitle: 'Delivery summary', allOnTarget: 'All KPIs are meeting their targets.', needsAttention: 'Requires attention',
     vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
-    defects: 'Defects', defectsSub: 'Integration vs UAT, per sprint', int: 'INT', uat: 'UAT',
-    commitVsDone: 'Committed vs completed', commitSub: 'Stories per sprint', committed: 'Committed', completed: 'Completed',
+    defects: 'Defects', defectsSub: 'INT (left) vs UAT (right), per sprint', int: 'INT', uat: 'UAT', uatWithin: 'UAT within target', uatAbove: 'UAT above target',
+    commitVsDone: 'Committed vs completed', commitSub: 'Stories · committed (left), completed (right)', committed: 'Committed', completed: 'Completed', met: 'Met', short: 'Short',
     tableTitle: 'Sprint details',
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
     piTotal: `PI ${PI}`,
@@ -43,8 +43,8 @@ const I18N = {
     sprintAverage: 'PI-Gesamtwert', summaryTitle: 'Lieferübersicht', allOnTarget: 'Alle KPIs erfüllen ihre Zielwerte.', needsAttention: 'Handlungsbedarf',
     vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
-    defects: 'Fehler', defectsSub: 'Integration vs. UAT je Sprint', int: 'INT', uat: 'UAT',
-    commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories je Sprint', committed: 'Zugesagt', completed: 'Abgeschlossen',
+    defects: 'Fehler', defectsSub: 'INT (links) vs. UAT (rechts) je Sprint', int: 'INT', uat: 'UAT', uatWithin: 'UAT im Ziel', uatAbove: 'UAT über Ziel',
+    commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories · zugesagt (links), abgeschlossen (rechts)', committed: 'Zugesagt', completed: 'Abgeschlossen', met: 'Erreicht', short: 'Verfehlt',
     tableTitle: 'Sprint-Details',
     thSprint: 'SPRINT', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER', thRatio: 'UAT-/INT-QUOTE', thPred: 'VORHERSAGBARKEIT',
     piTotal: `PI ${PI} gesamt`,
@@ -54,8 +54,8 @@ const I18N = {
 
 // ---- Chart colours per theme (recharts takes inline colours) -------------
 const CHART = {
-  light: { grid: '#e9edf4', tick: '#7d889b', text: '#1c2536', accent: '#4f73e6', soft: '#d3dcf3', panel: '#ffffff', tipBg: '#ffffff', tipBorder: '#e6eaf2' },
-  dark: { grid: '#262e40', tick: '#7f8a9f', text: '#e8ecf5', accent: '#86a3ff', soft: '#34405e', panel: '#161c2b', tipBg: '#161c2b', tipBorder: '#2b3550' }
+  light: { grid: '#e9edf4', tick: '#7d889b', text: '#1c2536', accent: '#4f73e6', soft: '#d3dcf3', neutral: '#aebff0', panel: '#ffffff', tipBg: '#ffffff', tipBorder: '#e6eaf2' },
+  dark: { grid: '#262e40', tick: '#7f8a9f', text: '#e8ecf5', accent: '#86a3ff', soft: '#34405e', neutral: '#4a5a85', panel: '#161c2b', tipBg: '#161c2b', tipBorder: '#2b3550' }
 };
 
 function load(key, fallback) {
@@ -145,7 +145,7 @@ function App() {
   const c = CHART[theme];
   const barGreen = theme === 'dark' ? '#4fcf9f' : '#2fb47f';
   const barAmber = theme === 'dark' ? '#f0b35a' : '#e8a33a';
-  const barBlue = c.accent;
+  const barNeutral = c.neutral;
 
   useEffect(() => { document.documentElement.setAttribute('data-theme', theme); save('art-theme', theme); }, [theme]);
   useEffect(() => { document.documentElement.setAttribute('lang', lang); save('art-lang', lang); }, [lang]);
@@ -187,12 +187,15 @@ function App() {
     {dot && <span className={`dot ${dot.tone}`} role="img" aria-label={dot.text} title={dot.text}/>}
   </button>;
 
-  const tooltipStyle = { background: c.tipBg, border: `1px solid ${c.tipBorder}`, borderRadius: 8, color: c.text, fontSize: 12 };
-  const tooltipText = { color: c.text };
   const axisTick = { fill: c.tick, fontSize: 11 };
   const shortSprint = (s) => s.replace('Sprint ', 'S');
   const dim = (i) => (idx < 0 || idx === i ? 1 : 0.3);
-  const cursorFill = theme === 'dark' ? 'rgba(134,163,255,.08)' : 'rgba(79,115,230,.06)';
+
+  // Bar colours. Series identity never changes (INT / committed are always the neutral bar);
+  // only the second bar carries status, judged against the KPI target, not against the other bar's height.
+  const ratioOf = (r) => (r.int ? (r.uat / r.int) * 100 : r.uat > 0 ? Infinity : 0);
+  const uatWithinTarget = (r) => Number(ratioOf(r).toFixed(1)) <= TARGETS.ratio;
+  const barLabel = ({ x, y, width, value, index }) => <text key={index} x={x + width / 2} y={y - 5} textAnchor="middle" fontSize={11} fontWeight={600} fill={c.text} opacity={dim(index)}>{value}</text>;
 
   const onTargetKPIs = KPI_DEFS.filter(k => meets(k, k.agg(scope)));
   const offTargetKPIs = KPI_DEFS.filter(k => !meets(k, k.agg(scope)));
@@ -307,26 +310,24 @@ if (idx < 0) {
         </article>
 
         <article className="card panel"><div className="ph"><div><h3>{t.defects}</h3><p>{t.defectsSub}</p></div></div>
-          <div className="lg"><span>{t.int} / {t.uat}</span><span><i style={{ background: barGreen }}/>{t.int} &gt; {t.uat}</span><span><i style={{ background: barAmber }}/>{t.uat} &gt; {t.int}</span></div>
+          <div className="lg"><span><i style={{ background: barNeutral }}/>{t.int}</span><span><i style={{ background: barGreen }}/>{t.uatWithin}</span><span><i style={{ background: barAmber }}/>{t.uatAbove}</span></div>
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false}/>
-            <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} cursor={{ fill: cursorFill }}/>
-            <Bar dataKey="int" name={t.int} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.int > r.uat ? barGreen : barBlue} fillOpacity={dim(i)}/>)}</Bar>
-            <Bar dataKey="uat" name={t.uat} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.uat > r.int ? barAmber : barBlue} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="int" name={t.int} fill={barNeutral} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={barNeutral} fillOpacity={dim(i)}/>)}<LabelList dataKey="int" content={barLabel}/></Bar>
+            <Bar dataKey="uat" name={t.uat} fill={barGreen} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={uatWithinTarget(r) ? barGreen : barAmber} fillOpacity={dim(i)}/>)}<LabelList dataKey="uat" content={barLabel}/></Bar>
           </BarChart></ResponsiveContainer></div>
         </article>
 
         <article className="card panel"><div className="ph"><div><h3>{t.commitVsDone}</h3><p>{t.commitSub}</p></div></div>
-          <div className="lg"><span><i style={{ background: barBlue }}/>{t.committed}</span><span><i style={{ background: barGreen }}/>{t.completed} ≥ 100%</span><span><i style={{ background: barAmber }}/>{t.completed} &lt; 100%</span></div>
+          <div className="lg"><span><i style={{ background: barNeutral }}/>{t.committed}</span><span><i style={{ background: barGreen }}/>{t.met}</span><span><i style={{ background: barAmber }}/>{t.short}</span></div>
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} allowDecimals={false}/>
-            <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} cursor={{ fill: cursorFill }}/>
-            <Bar dataKey="committed" name={t.committed} fill={barBlue} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={barBlue} fillOpacity={dim(i)}/>)}</Bar>
-            <Bar dataKey="completed" name={t.completed} fill={barGreen} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.completed >= r.committed ? barGreen : barAmber} fillOpacity={dim(i)}/>)}</Bar>
+            <Bar dataKey="committed" name={t.committed} fill={barNeutral} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={barNeutral} fillOpacity={dim(i)}/>)}<LabelList dataKey="committed" content={barLabel}/></Bar>
+            <Bar dataKey="completed" name={t.completed} fill={barGreen} radius={[4, 4, 0, 0]}>{rows.map((r, i) => <Cell key={r.sprint} fill={r.completed >= r.committed ? barGreen : barAmber} fillOpacity={dim(i)}/>)}<LabelList dataKey="completed" content={barLabel}/></Bar>
           </BarChart></ResponsiveContainer></div>
         </article>
       </section>
