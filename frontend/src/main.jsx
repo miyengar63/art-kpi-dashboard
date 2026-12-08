@@ -33,7 +33,7 @@ const I18N = {
     toDark: 'Switch to dark theme', toLight: 'Switch to light theme', language: 'Language'
   },
   de: {
-    locale: 'de-DE', overview: 'ART NERD Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE',
+    locale: 'de-DE', overview: 'ART-Übersicht', overviewLabel: 'ÜBERSICHT', useCases: 'ANWENDUNGSFÄLLE',
     eyebrow: 'PRODUKTLIEFERUNG',
     dummy: 'Dummy-Daten', updated: 'Aktualisiert', refresh: 'Aktualisieren', sprintFilter: 'Sprint', allSprints: 'Alle Sprints',
     cycleTime: 'Zykluszeit', defectRatio: 'UAT-/INT-Fehlerquote', predictability: 'Sprint-Vorhersagbarkeit',
@@ -269,15 +269,15 @@ function App() {
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <defs><linearGradient id="cycleFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c.accent} stopOpacity={0.22}/><stop offset="100%" stopColor={c.accent} stopOpacity={0}/></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
-            <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
+            <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint} padding={{ left: 22, right: 22 }}/>
             <YAxis axisLine={false} tickLine={false} tick={axisTick} tickFormatter={v => num(v, 1)}
               domain={[dataMin => Math.floor((Math.min(dataMin, TARGETS.cycle) - 0.3) * 2) / 2, dataMax => Math.ceil((Math.max(dataMax, TARGETS.cycle) + 0.3) * 2) / 2]}/>
             <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipText} itemStyle={tooltipText} formatter={(v) => [`${num(Number(v), 1)} ${t.days}`, t.cycleTime]}/>
             <ReferenceLine y={TARGETS.cycle} stroke={c.tick} strokeDasharray="4 4"/>
             <Area type="monotone" dataKey="cycle" name={t.cycleTime} stroke={c.accent} strokeWidth={2.5} fill="url(#cycleFill)" activeDot={false}
-              dot={({ cx, cy, index, value }) => <g key={index}>
+              dot={({ cx, cy, index, payload }) => <g key={index}>
                 <circle cx={cx} cy={cy} r={idx === index ? 6 : 3.5} fill={idx === index ? c.accent : c.panel} stroke={c.accent} strokeWidth={2}/>
-                {(idx < 0 || idx === index) && <text x={cx} y={cy - 11} textAnchor="middle" fontSize={11} fontWeight={600} fill={c.text}>{num(value, 1)}</text>}
+                {(idx < 0 || idx === index) && <text x={cx} y={cy - 12} textAnchor="middle" fontSize={11} fontWeight={600} fill={c.text} stroke={c.panel} strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">{num(payload.cycle, 1)}</text>}
               </g>}/>
           </AreaChart></ResponsiveContainer></div>
         </article>
@@ -316,7 +316,7 @@ function App() {
             {tableRow(t.piTotal, piTotal, 'tot', 'total')}
           </tbody>
         </table></div>
-        {/* <div className="note">{t.foot}</div> */}
+        <div className="note">{t.foot}</div>
       </section>
     </main>
   </div>;
