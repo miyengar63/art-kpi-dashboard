@@ -26,7 +26,7 @@ const I18N = {
     sprintAverage: 'PI aggregate', summaryTitle: 'Delivery summary', allOnTarget: 'All KPIs are meeting their targets.', needsAttention: 'Requires attention',
     vs: 'vs', kpisOnTarget: (n) => `${n} of 3 KPIs on target`,
     cycleChartSub: 'Avg. days, Ready for Dev → Done', targetDays: (v) => `Target ${v} days`,
-    defects: 'Defects', defectsSub: 'INT (left) vs UAT (right), per sprint', int: 'INT', uat: 'UAT', uatWithin: 'UAT within target', uatAbove: 'UAT above target',
+    defects: 'Defects', defectsSub: 'INT (left) vs UAT (right), per sprint', int: 'INT', uat: 'UAT', uatWithin: (v) => `UAT ≤ ${v}% of INT`, uatAbove: (v) => `UAT > ${v}% of INT`,
     commitVsDone: 'Committed vs completed', commitSub: 'Stories · committed (left), completed (right)', committed: 'Committed', completed: 'Completed', met: 'Met', short: 'Short',
     tableTitle: 'Sprint details',
     thSprint: 'SPRINT', thCycle: 'CYCLE TIME', thInt: 'INT DEFECTS', thUat: 'UAT DEFECTS', thRatio: 'UAT / INT RATIO', thPred: 'PREDICTABILITY',
@@ -43,7 +43,7 @@ const I18N = {
     sprintAverage: 'PI-Gesamtwert', summaryTitle: 'Lieferübersicht', allOnTarget: 'Alle KPIs erfüllen ihre Zielwerte.', needsAttention: 'Handlungsbedarf',
     vs: 'ggü.', kpisOnTarget: (n) => `${n} von 3 KPIs im Ziel`,
     cycleChartSub: 'Ø Tage, Ready for Dev → Done', targetDays: (v) => `Ziel ${v} Tage`,
-    defects: 'Fehler', defectsSub: 'INT (links) vs. UAT (rechts) je Sprint', int: 'INT', uat: 'UAT', uatWithin: 'UAT im Ziel', uatAbove: 'UAT über Ziel',
+    defects: 'Fehler', defectsSub: 'INT (links) vs. UAT (rechts) je Sprint', int: 'INT', uat: 'UAT', uatWithin: (v) => `UAT ≤ ${v} % von INT`, uatAbove: (v) => `UAT > ${v} % von INT`,
     commitVsDone: 'Zugesagt vs. abgeschlossen', commitSub: 'Stories · zugesagt (links), abgeschlossen (rechts)', committed: 'Zugesagt', completed: 'Abgeschlossen', met: 'Erreicht', short: 'Verfehlt',
     tableTitle: 'Sprint-Details',
     thSprint: 'SPRINT', thCycle: 'ZYKLUSZEIT', thInt: 'INT-FEHLER', thUat: 'UAT-FEHLER', thRatio: 'UAT-/INT-QUOTE', thPred: 'VORHERSAGBARKEIT',
@@ -310,7 +310,7 @@ if (idx < 0) {
         </article>
 
         <article className="card panel"><div className="ph"><div><h3>{t.defects}</h3><p>{t.defectsSub}</p></div></div>
-          <div className="lg"><span><i style={{ background: barNeutral }}/>{t.int}</span><span><i style={{ background: barGreen }}/>{t.uatWithin}</span><span><i style={{ background: barAmber }}/>{t.uatAbove}</span></div>
+          <div className="lg"><span><i style={{ background: barNeutral }}/>{t.int}</span><span><i style={{ background: barGreen }}/>{t.uatWithin(TARGETS.ratio)}</span><span><i style={{ background: barAmber }}/>{t.uatAbove(TARGETS.ratio)}</span></div>
           <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows} margin={{ top: 18, right: 8, left: -14, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid}/>
             <XAxis dataKey="sprint" axisLine={false} tickLine={false} tick={axisTick} tickFormatter={shortSprint}/>
