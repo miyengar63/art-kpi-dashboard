@@ -69,9 +69,9 @@ function save(key, value) {
 // Keep all 4 sprints per use case (use empty stories / zeros for sprints not yet started).
 const MOCK = {
   'Shift Planning': {
-    'Sprint 1': { stories: [5, 7, 6, 4, 8, 6], committed: 24, completed: 20, int: 18, uat: 4 },
+    'Sprint 1': { stories: [5, 7, 6, 4, 8, 6], committed: 24, completed: 20, int: 18, uat: 2 },
     'Sprint 2': { stories: [6, 5, 9, 7, 6, 5], committed: 22, completed: 25, int: 8, uat: 13 },
-    'Sprint 3': { stories: [4, 6, 5, 7, 8, 6], committed: 20, completed: 20, int: 14, uat: 4 },
+    'Sprint 3': { stories: [4, 6, 5, 7, 8, 6], committed: 20, completed: 20, int: 14, uat: 1 },
     'Sprint 4': { stories: [5, 4, 6, 7, 5, 8], committed: 25, completed: 22, int: 6, uat: 10 }
   },
   'FEPLAS KPI Dashboard': {
